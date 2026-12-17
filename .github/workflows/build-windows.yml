@@ -1,0 +1,38 @@
+name: Compilar HydroConvert Pro (.exe Windows x64)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar codigo del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar toolchain Rust estable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache de dependencias Rust
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Instalar Tauri CLI v2
+        run: cargo install tauri-cli --version "^2.0.0" --locked
+
+      - name: Compilar .exe portable nativo (Tauri v2)
+        working-directory: src-tauri
+        run: cargo tauri build --no-bundle
+
+      - name: Renombrar ejecutable portable
+        shell: pwsh
+        run: Copy-Item "src-tauri/target/release/hydroconvert-pro.exe" "HydroConvertPro.exe"
+
+      - name: Publicar HydroConvertPro.exe como Artifact descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: HydroConvertPro-Windows-x64
+          path: HydroConvertPro.exe

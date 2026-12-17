@@ -1,0 +1,9 @@
+{
+  "appId": "com.gustavopanesso.hydroconvertpro",
+  "appName": "HydroConvert Pro",
+  "webDir": "ui",
+  "android": {
+    "backgroundColor": "#0b1120",
+    "allowMixedContent": false
+  }
+}

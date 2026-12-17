@@ -1,0 +1,8 @@
+node_modules/
+android/
+ios/
+HydroConvertData/
+HydroConvertPro_Rapido.exe
+HydroConvertPro.exe
+src-tauri/target/
+*.apk

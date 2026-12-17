@@ -1,0 +1,2101 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HydroConvert" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <title>HydroConvert Pro v1.02 — Conversor e Hidráulica</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-elev: #111a2e;
+      --card: #162138;
+      --card-2: #1c2945;
+      --border: #2a3a5c;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-strong: #0284c7;
+      --accent: #f97316;
+      --accent-soft: rgba(249, 115, 22, 0.16);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.15);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.18);
+      --input-bg: #0c1425;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+      --radius: 12px;
+      --mono: "Cascadia Code", "Consolas", "SFMono-Regular", ui-monospace, monospace;
+      --sans: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-elev: #ffffff;
+      --card: #ffffff;
+      --card-2: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0284c7;
+      --primary-strong: #0369a1;
+      --accent: #ea580c;
+      --accent-soft: rgba(234, 88, 12, 0.12);
+      --ok: #15803d;
+      --ok-soft: rgba(21, 128, 61, 0.12);
+      --warn: #b45309;
+      --warn-soft: rgba(180, 83, 9, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --input-bg: #f8fafc;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 15px; line-height: 1.45; }
+    body { min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 76px; }
+
+    /* Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--bg-elev); border-bottom: 1px solid var(--border);
+      padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0;
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      border: 1.5px solid var(--primary);
+      display: grid; place-items: center;
+    }
+    .brand h1 { margin: 0; font-size: 1.05rem; font-weight: 700; letter-spacing: 0.2px; }
+    .brand small { display: block; color: var(--muted); font-size: 0.74rem; }
+    .author-tag {
+      display: inline-flex; align-items: center; gap: 5px; margin-top: 4px;
+      padding: 2px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 600;
+      letter-spacing: 0.35px; color: var(--primary);
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.38);
+    }
+    .author-tag strong { color: var(--text); font-weight: 800; letter-spacing: 0.5px; }
+    .about-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px;
+    }
+    .about-meta {
+      background: var(--input-bg); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px;
+    }
+    .about-meta span { display: block; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.35px; }
+    .about-meta strong { display: block; margin-top: 3px; font-size: 0.92rem; font-family: var(--mono); color: var(--text); }
+    .support-note {
+      background: var(--input-bg); border: 1px solid var(--border); border-left: 3px solid var(--primary);
+      border-radius: 9px; padding: 12px 14px; font-size: 0.88rem; line-height: 1.55;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .support-note a { color: var(--primary); font-family: var(--mono); font-weight: 700; text-decoration: none; }
+    .support-note a:hover { text-decoration: underline; }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* Desktop Tabs */
+    .nav-tabs {
+      background: var(--bg-elev); border-bottom: 1px solid var(--border);
+      padding: 8px 16px; display: flex; gap: 8px; overflow-x: auto;
+    }
+    .tab-btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      padding: 8px 14px; border-radius: 9px; font-weight: 600; font-size: 0.88rem;
+      cursor: pointer; white-space: nowrap; transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--primary); }
+    .tab-btn.active {
+      background: var(--primary-strong); color: #ffffff; border-color: var(--primary);
+      box-shadow: 0 2px 10px rgba(2, 132, 199, 0.35);
+    }
+
+    /* Main Container */
+    .container { width: 100%; max-width: 1180px; margin: 0 auto; padding: 16px; flex: 1; }
+    .panel { display: none; animation: fadeIn 0.18s ease; }
+    .panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Grid & Cards */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-12 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px;
+    }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .card-title { margin: 0; font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .badge {
+      font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--card-2); color: var(--primary); text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .badge.accent { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+
+    /* Form Controls */
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .input-row { display: flex; gap: 6px; align-items: stretch; }
+    input[type="number"], input[type="text"], select {
+      width: 100%; background: var(--input-bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px;
+      font-size: 0.94rem; font-family: var(--sans); outline: none; transition: border-color 0.15s;
+    }
+    input[type="number"] { font-family: var(--mono); font-weight: 600; }
+    input:focus, select:focus { border-color: var(--primary); }
+    .input-row select { width: auto; min-width: 96px; flex-shrink: 0; }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      padding: 8px 12px; border-radius: 8px; font-weight: 600; font-size: 0.84rem;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn.primary { background: var(--primary-strong); border-color: var(--primary); color: #fff; }
+    .btn.primary:hover { filter: brightness(1.08); color: #fff; }
+    .btn.accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.accent:hover { filter: brightness(1.08); color: #fff; }
+    .btn.danger { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+    .btn.sm { padding: 5px 9px; font-size: 0.78rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .chip {
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      padding: 6px 10px; border-radius: 999px; font-size: 0.79rem; font-weight: 600; cursor: pointer;
+    }
+    .chip:hover, .chip.active { border-color: var(--primary); background: rgba(56, 189, 248, 0.15); color: var(--primary); }
+
+    /* KPI / Results */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .kpi {
+      background: var(--input-bg); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px;
+    }
+    .kpi.highlight { border-color: var(--primary); background: linear-gradient(180deg, rgba(56, 189, 248, 0.12), var(--input-bg)); }
+    .kpi.accent { border-color: var(--accent); background: linear-gradient(180deg, rgba(249, 115, 22, 0.15), var(--input-bg)); }
+    .kpi-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.35px; font-weight: 700; }
+    .kpi-val { font-family: var(--mono); font-size: 1.32rem; font-weight: 800; margin-top: 3px; word-break: break-word; }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); font-family: var(--mono); margin-top: 2px; }
+
+    /* Alerts */
+    .alert {
+      border-radius: 9px; padding: 10px 12px; font-size: 0.85rem; margin-bottom: 10px;
+      border: 1px solid var(--border); display: flex; align-items: flex-start; gap: 8px;
+    }
+    .alert.ok { background: var(--ok-soft); border-color: var(--ok); color: var(--text); }
+    .alert.warn { background: var(--warn-soft); border-color: var(--warn); color: var(--text); }
+    .alert.danger { background: var(--danger-soft); border-color: var(--danger); color: var(--text); }
+
+    /* Details / Formula Box */
+    details.formula-box {
+      background: var(--input-bg); border: 1px solid var(--border); border-radius: 9px; padding: 8px 12px; margin-top: 10px;
+    }
+    details.formula-box summary { cursor: pointer; font-weight: 600; font-size: 0.84rem; color: var(--primary); }
+    details.formula-box pre {
+      margin: 8px 0 2px; white-space: pre-wrap; font-family: var(--mono); font-size: 0.78rem; color: var(--muted); line-height: 1.5;
+    }
+
+    /* Converter dual lists */
+    .conv-lists { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
+    .unit-list {
+      height: 220px; overflow-y: auto; background: var(--input-bg); border: 1px solid var(--border); border-radius: 9px; padding: 4px;
+    }
+    .unit-item {
+      padding: 7px 9px; border-radius: 6px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.86rem;
+    }
+    .unit-item:hover { background: var(--card-2); }
+    .unit-item.selected { background: var(--primary-strong); color: #fff; font-weight: 700; }
+    .unit-sym { font-family: var(--mono); font-size: 0.78rem; opacity: 0.85; }
+    .search-results {
+      background: var(--input-bg); border: 1px solid var(--primary); border-radius: 9px; margin-top: 6px; max-height: 180px; overflow-y: auto; display: none;
+    }
+    .search-results.open { display: block; }
+    .search-hit {
+      padding: 8px 11px; border-bottom: 1px solid var(--border); cursor: pointer; display: flex; justify-content: space-between; font-size: 0.84rem;
+    }
+    .search-hit:hover { background: var(--card-2); }
+
+    /* Big result bar */
+    .result-banner {
+      background: var(--input-bg); border: 1.5px solid var(--primary); border-radius: 10px;
+      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .result-big { font-family: var(--mono); font-size: 1.55rem; font-weight: 800; color: var(--primary); word-break: break-all; }
+
+    /* Tank SVG */
+    .tank-stage {
+      background: var(--input-bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 210px;
+    }
+
+    /* Tables / Lists */
+    .saved-list { display: flex; flex-direction: column; gap: 8px; }
+    .saved-item {
+      background: var(--input-bg); border: 1px solid var(--border); border-radius: 9px;
+      padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 82px; right: 16px; z-index: 60;
+      background: #0f172a; color: #f8fafc; border: 1px solid var(--primary);
+      padding: 9px 14px; border-radius: 9px; font-size: 0.85rem; font-weight: 600;
+      box-shadow: var(--shadow); opacity: 0; pointer-events: none; transform: translateY(8px); transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Mobile bottom nav */
+    .bottom-nav {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: var(--bg-elev); border-top: 1px solid var(--border);
+      grid-template-columns: repeat(5, 1fr); padding: 4px 2px;
+    }
+    .bnav-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 6px 2px; font-size: 0.68rem; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+    }
+    .bnav-btn span.ico { font-size: 1.15rem; }
+    .bnav-btn.active { color: var(--primary); }
+
+    .muted { color: var(--muted); font-size: 0.82rem; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    @media (max-width: 820px) {
+      .grid-2, .grid-3, .grid-12, .conv-lists { grid-template-columns: 1fr; }
+      .nav-tabs { display: none; }
+      .bottom-nav { display: grid; }
+      .unit-list { height: 155px; }
+      .container { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 64 64">
+          <path d="M32 6 C32 6 14 28 14 40 C14 50 22 58 32 58 C42 58 50 50 50 40 C50 28 32 6 32 6Z" fill="#38bdf8"/>
+          <path d="M32 24 C32 24 23 36 23 43 C23 48 27 52 32 52 C37 52 41 48 41 43 C41 36 32 24 32 24Z" fill="#f97316"/>
+        </svg>
+      </div>
+      <div>
+        <h1>HydroConvert Pro <span class="badge" style="font-size:0.64rem; vertical-align:middle; margin-left:4px;">v1.02</span></h1>
+        <small>Conversor SI · Hidráulica Incendios + Industrial · 100% Offline</small>
+        <div class="author-tag">Creado por: <strong>GUSTAVO PANESSO</strong></div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn primary sm" id="btnInstallPwa" style="display:none;" title="Instalar como aplicación">📲 Instalar</button>
+      <button class="btn sm" id="btnTheme" title="Cambiar modo oscuro/claro">☀️ Claro</button>
+    </div>
+  </header>
+
+  <!-- DESKTOP TABS -->
+  <nav class="nav-tabs" aria-label="Módulos">
+    <button class="tab-btn active" data-tab="converter">⚖️ Conversor</button>
+    <button class="tab-btn" data-tab="fire">🚒 Incendios</button>
+    <button class="tab-btn" data-tab="industrial">🏭 Industrial</button>
+    <button class="tab-btn" data-tab="tanks">🛢️ Tanques y Espuma</button>
+    <button class="tab-btn" data-tab="presets">💾 Presets y Respaldo</button>
+  </nav>
+
+  <main class="container">
+
+    <!-- ==================== 1. CONVERSOR UNIVERSAL ==================== -->
+    <section id="panel-converter" class="panel active">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Conversor Universal de Unidades <span class="badge">NIST / SI</span></h2>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <label class="muted" for="convPrecision">Decimales:</label>
+            <select id="convPrecision" style="width:auto; padding:5px 8px; font-size:0.82rem;">
+              <option value="auto" selected>Auto</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="6">6</option>
+              <option value="8">8</option>
+            </select>
+            <label class="muted" style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
+              <input type="checkbox" id="convSci" /> Cient.
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="globalUnitSearch">Buscador global instantáneo (ej. psi, bar, gpm, nudos, btu, °F)</label>
+          <input type="text" id="globalUnitSearch" placeholder="Escribe cualquier unidad o símbolo para saltar directo..." autocomplete="off" />
+          <div id="globalSearchResults" class="search-results"></div>
+        </div>
+
+        <div class="chips" id="categoryChips"></div>
+
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="field" style="margin-bottom:0;">
+            <label for="convInput">Valor de entrada</label>
+            <input type="number" id="convInput" step="any" value="100" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>Resultado</label>
+            <div class="result-banner">
+              <div>
+                <div class="result-big" id="convOutput">—</div>
+                <div class="muted" id="convFormulaLine"></div>
+              </div>
+              <button class="btn primary sm" id="btnCopyConv">📋 Copiar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="conv-lists">
+          <div>
+            <label class="muted" style="display:block; margin-bottom:4px; font-weight:700;">Desde (Origen)</label>
+            <div class="unit-list" id="fromUnitList"></div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px; align-items:center;">
+            <button class="btn accent" id="btnSwapUnits" title="Invertir unidades">⇄ Invertir</button>
+          </div>
+          <div>
+            <label class="muted" style="display:block; margin-bottom:4px; font-weight:700;">Hacia (Destino)</label>
+            <div class="unit-list" id="toUnitList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unidades Personalizadas -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Unidades Personalizadas (Ilimitadas) <span class="badge accent">Custom</span></h3>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label for="custFrom">Unidad origen (ej. Bulto 25kg)</label>
+            <input type="text" id="custFrom" placeholder="Ej. Tambor 55 gal" />
+          </div>
+          <div class="field">
+            <label for="custFactor">Factor multiplicador (1 origen = X destino)</label>
+            <input type="number" id="custFactor" step="any" placeholder="Ej. 208.198" />
+          </div>
+          <div class="field">
+            <label for="custTo">Unidad destino (ej. Litros)</label>
+            <input type="text" id="custTo" placeholder="Ej. Litros (L)" />
+          </div>
+        </div>
+        <div class="row-actions" style="margin-top:0; margin-bottom:12px;">
+          <button class="btn primary sm" id="btnAddCustom">➕ Guardar conversión personalizada</button>
+        </div>
+        <div class="saved-list" id="customConvList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. HIDRÁULICA CONTRA INCENDIOS ==================== -->
+    <section id="panel-fire" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Hidráulica de Bombeo y Mangueras <span class="badge accent">PDP = NP + FL + Acc ± EP</span></h2>
+          <button class="btn sm" id="btnSaveFirePreset">💾 Guardar Preset</button>
+        </div>
+
+        <div class="chips" id="firePresetsChips">
+          <button class="chip" data-fpreset="175">Ataque 1¾" (150 GPM · 50m)</button>
+          <button class="chip" data-fpreset="250">Ataque 2½" (250 GPM · 60m)</button>
+          <button class="chip" data-fpreset="monitor">Monitor 500 GPM (Doble 2½")</button>
+          <button class="chip" data-fpreset="ldh">Abastecimiento LDH 5" (1000 GPM)</button>
+        </div>
+
+        <div class="grid-12">
+          <div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="fireFlow">Caudal total (Q)</label>
+                <div class="input-row">
+                  <input type="number" id="fireFlow" step="any" value="150" min="0" />
+                  <select id="fireFlowUnit">
+                    <option value="gpm" selected>GPM</option>
+                    <option value="lpm">L/min</option>
+                    <option value="lps">L/s</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="fireNP">Presión en pitón (NP)</label>
+                <div class="input-row">
+                  <input type="number" id="fireNP" step="any" value="100" min="0" />
+                  <select id="fireNPUnit">
+                    <option value="psi" selected>psi</option>
+                    <option value="bar">bar</option>
+                    <option value="kpa">kPa</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="field">
+                <label for="fireHose">Diámetro manguera</label>
+                <select id="fireHose">
+                  <option value="1.5" data-c="24">1½" (38 mm) — C=24</option>
+                  <option value="1.75" data-c="15.5" selected>1¾" (45 mm) — C=15.5</option>
+                  <option value="2.0" data-c="8">2" (51 mm) — C=8</option>
+                  <option value="2.5" data-c="2">2½" (65 mm) — C=2</option>
+                  <option value="3.0" data-c="0.8">3" (76 mm) — C=0.8</option>
+                  <option value="4.0" data-c="0.2">4" LDH (100 mm) — C=0.2</option>
+                  <option value="5.0" data-c="0.08">5" LDH (127 mm) — C=0.08</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fireC">Coeficiente C (editable)</label>
+                <input type="number" id="fireC" step="any" value="15.5" min="0.01" />
+              </div>
+              <div class="field">
+                <label for="fireLines">Líneas en paralelo</label>
+                <select id="fireLines">
+                  <option value="1" selected>1 línea simple</option>
+                  <option value="2">2 líneas paralelas</option>
+                  <option value="3">3 líneas paralelas</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="field">
+                <label for="fireLen">Longitud del tendido (L)</label>
+                <div class="input-row">
+                  <input type="number" id="fireLen" step="any" value="50" min="0" />
+                  <select id="fireLenUnit">
+                    <option value="m" selected>m</option>
+                    <option value="ft">ft</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="fireElev">Elevación (+ sube / − baja)</label>
+                <div class="input-row">
+                  <input type="number" id="fireElev" step="any" value="0" />
+                  <select id="fireElevUnit">
+                    <option value="m" selected>m</option>
+                    <option value="ft">ft</option>
+                    <option value="floors">pisos</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="fireElevMode">Criterio elevación</label>
+                <select id="fireElevMode">
+                  <option value="exact" selected>Física exacta (0.434 psi/ft)</option>
+                  <option value="field">Regla campo (0.5 psi/ft · 5 psi/piso)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="fireAcc">Pérdida en accesorios / divisores / monitores (psi)</label>
+              <div class="input-row">
+                <input type="number" id="fireAcc" step="any" value="0" min="0" />
+                <select id="fireAccQuick">
+                  <option value="">+ Accesorio rápido…</option>
+                  <option value="0">Sin accesorios (0 psi)</option>
+                  <option value="10">Divisor / Bifurcación (10 psi)</option>
+                  <option value="15">Monitor portátil (15 psi)</option>
+                  <option value="25">Monitor camión / Columna seca (25 psi)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Resultados Incendios -->
+          <div>
+            <div id="fireAlerts"></div>
+            <div class="kpi-grid">
+              <div class="kpi accent">
+                <div class="kpi-label">Presión Bomba (PDP)</div>
+                <div class="kpi-val" id="resFirePDP_psi">—</div>
+                <div class="kpi-sub" id="resFirePDP_bar">—</div>
+              </div>
+              <div class="kpi highlight">
+                <div class="kpi-label">Pérdida Fricción (FL)</div>
+                <div class="kpi-val" id="resFireFL_psi">—</div>
+                <div class="kpi-sub" id="resFireFL_bar">—</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Elevación (EP)</div>
+                <div class="kpi-val" id="resFireEP_psi">—</div>
+                <div class="kpi-sub" id="resFireEP_bar">—</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Caudal por línea</div>
+                <div class="kpi-val" id="resFireQLine">—</div>
+                <div class="kpi-sub" id="resFireQTotalLpm">—</div>
+              </div>
+            </div>
+            <div class="row-actions">
+              <button class="btn primary sm" id="btnCopyFireReport">📋 Copiar reporte</button>
+              <button class="btn accent sm" id="btnFireToTank">🛢️ Enviar caudal a Tanques →</button>
+            </div>
+            <details class="formula-box">
+              <summary>Ver fórmula y desglose técnico</summary>
+              <pre id="fireFormulaDetail"></pre>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-calculadora de Boquillas / Pitones -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Sub-calculadora de Pitones y Reacción <span class="badge">Boquillas</span></h3>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label for="nozType">Tipo de pitón</label>
+            <select id="nozType">
+              <option value="smooth" selected>Pitón Liso (Smooth Bore)</option>
+              <option value="fog">Pitón Neblinero (Fog)</option>
+            </select>
+          </div>
+          <div class="field" id="nozDiamField">
+            <label for="nozDiam">Diámetro de boquilla (in)</label>
+            <select id="nozDiam">
+              <option value="0.5">½" (12.7 mm)</option>
+              <option value="0.875">⅞" (22.2 mm)</option>
+              <option value="0.9375">15/16" (23.8 mm)</option>
+              <option value="1.0" selected>1" (25.4 mm)</option>
+              <option value="1.125">1⅛" (28.6 mm)</option>
+              <option value="1.25">1¼" (31.8 mm)</option>
+              <option value="1.375">1⅜" (34.9 mm)</option>
+              <option value="1.5">1½" (38.1 mm)</option>
+              <option value="1.75">1¾" (44.5 mm)</option>
+              <option value="2.0">2" (50.8 mm)</option>
+            </select>
+          </div>
+          <div class="field" id="nozFogQField" style="display:none;">
+            <label for="nozFogQ">Caudal nominal neblinero (GPM)</label>
+            <input type="number" id="nozFogQ" step="any" value="150" min="1" />
+          </div>
+          <div class="field">
+            <label for="nozNP">Presión en boquilla (NP, psi)</label>
+            <input type="number" id="nozNP" step="any" value="50" min="1" />
+          </div>
+        </div>
+        <div id="nozAlert"></div>
+        <div class="kpi-grid">
+          <div class="kpi highlight">
+            <div class="kpi-label">Caudal calculado</div>
+            <div class="kpi-val" id="resNozQ">—</div>
+            <div class="kpi-sub" id="resNozQLpm">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Fuerza de Reacción (NR)</div>
+            <div class="kpi-val" id="resNozNR">—</div>
+            <div class="kpi-sub" id="resNozNRKg">—</div>
+          </div>
+        </div>
+        <div class="row-actions">
+          <button class="btn primary sm" id="btnApplyNozzle">⬆️ Aplicar Q y NP al bombeo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. HIDRÁULICA INDUSTRIAL Y TUBERÍAS ==================== -->
+    <section id="panel-industrial" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Hidráulica Industrial y Tuberías <span class="badge">Hazen-Williams / Darcy-Weisbach</span></h2>
+          <button class="btn sm" id="btnSaveIndPreset">💾 Guardar Preset</button>
+        </div>
+
+        <div class="grid-12">
+          <div>
+            <div class="grid-3">
+              <div class="field">
+                <label for="indMethod">Método de fricción</label>
+                <select id="indMethod">
+                  <option value="darcy" selected>Darcy-Weisbach (Swamee-Jain)</option>
+                  <option value="hw">Hazen-Williams (Agua)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="indMaterial">Material tubería</label>
+                <select id="indMaterial">
+                  <option value="steel" data-chw="120" data-eps="0.045" selected>Acero comercial (C=120, ε=0.045 mm)</option>
+                  <option value="pvc" data-chw="150" data-eps="0.0015">PVC / CPVC (C=150, ε=0.0015 mm)</option>
+                  <option value="hdpe" data-chw="150" data-eps="0.007">HDPE (C=150, ε=0.007 mm)</option>
+                  <option value="ductile" data-chw="140" data-eps="0.12">Hierro dúctil rev. (C=140, ε=0.12 mm)</option>
+                  <option value="galv" data-chw="120" data-eps="0.15">Acero galvanizado (C=120, ε=0.15 mm)</option>
+                  <option value="copper" data-chw="140" data-eps="0.0015">Cobre / Inox (C=140, ε=0.0015 mm)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="indFluid">Fluido</label>
+                <select id="indFluid">
+                  <option value="water20" data-rho="998.2" data-nu="1.004" selected>Agua 20 °C (ρ=998.2)</option>
+                  <option value="water60" data-rho="983.2" data-nu="0.475">Agua 60 °C (ρ=983.2)</option>
+                  <option value="jeta1" data-rho="804" data-nu="1.80">Jet A-1 (ρ=804)</option>
+                  <option value="diesel" data-rho="835" data-nu="3.20">Diésel (ρ=835)</option>
+                  <option value="glycol30" data-rho="1038" data-nu="2.35">Agua-Glicol 30% (ρ=1038)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="field">
+                <label for="indFlow">Caudal (Q)</label>
+                <div class="input-row">
+                  <input type="number" id="indFlow" step="any" value="250" min="0" />
+                  <select id="indFlowUnit">
+                    <option value="gpm" selected>GPM</option>
+                    <option value="m3h">m³/h</option>
+                    <option value="lpm">L/min</option>
+                    <option value="lps">L/s</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="indDiam">Diámetro interno (D)</label>
+                <div class="input-row">
+                  <input type="number" id="indDiam" step="any" value="4" min="0.01" />
+                  <select id="indDiamUnit">
+                    <option value="in" selected>in</option>
+                    <option value="mm">mm</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="indLen">Longitud (L)</label>
+                <div class="input-row">
+                  <input type="number" id="indLen" step="any" value="120" min="0" />
+                  <select id="indLenUnit">
+                    <option value="m" selected>m</option>
+                    <option value="ft">ft</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="field">
+                <label for="indStatic">Desnivel estático (Δz)</label>
+                <div class="input-row">
+                  <input type="number" id="indStatic" step="any" value="10" />
+                  <select id="indStaticUnit">
+                    <option value="m" selected>m</option>
+                    <option value="ft">ft</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="indSumK">Suma de accesorios (ΣK)</label>
+                <input type="number" id="indSumK" step="any" value="4.5" min="0" />
+              </div>
+              <div class="field">
+                <label for="indPOut">Presión residual deseada</label>
+                <div class="input-row">
+                  <input type="number" id="indPOut" step="any" value="3" min="0" />
+                  <select id="indPOutUnit">
+                    <option value="bar" selected>bar</option>
+                    <option value="psi">psi</option>
+                    <option value="kpa">kPa</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="field">
+                <label for="indCHW">Coef. C Hazen-Williams</label>
+                <input type="number" id="indCHW" step="any" value="120" min="10" />
+              </div>
+              <div class="field">
+                <label for="indEps">Rugosidad ε (mm)</label>
+                <input type="number" id="indEps" step="any" value="0.045" min="0.0001" />
+              </div>
+              <div class="field">
+                <label for="indEff">Eficiencia bomba η (%)</label>
+                <input type="number" id="indEff" step="any" value="72" min="5" max="100" />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="indRho">Densidad ρ (kg/m³)</label>
+                <input type="number" id="indRho" step="any" value="998.2" min="100" />
+              </div>
+              <div class="field">
+                <label for="indNu">Viscosidad cinemática ν (cSt = mm²/s)</label>
+                <input type="number" id="indNu" step="any" value="1.004" min="0.05" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Resultados Industrial -->
+          <div>
+            <div id="indAlerts"></div>
+            <div class="kpi-grid">
+              <div class="kpi highlight">
+                <div class="kpi-label">Carga Dinámica (TDH)</div>
+                <div class="kpi-val" id="resIndTDH_m">—</div>
+                <div class="kpi-sub" id="resIndTDH_p">—</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Fricción (hf)</div>
+                <div class="kpi-val" id="resIndHf_m">—</div>
+                <div class="kpi-sub" id="resIndHf_p">—</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Velocidad (v)</div>
+                <div class="kpi-val" id="resIndVel">—</div>
+                <div class="kpi-sub" id="resIndVelFt">—</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Reynolds / Régimen</div>
+                <div class="kpi-val" id="resIndRe">—</div>
+                <div class="kpi-sub" id="resIndRegime">—</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Pérdidas Menores (hm)</div>
+                <div class="kpi-val" id="resIndHm">—</div>
+                <div class="kpi-sub" id="resIndFactorF">—</div>
+              </div>
+              <div class="kpi accent">
+                <div class="kpi-label">Potencia al Eje (BHP)</div>
+                <div class="kpi-val" id="resIndPowerHP">—</div>
+                <div class="kpi-sub" id="resIndPowerKW">—</div>
+              </div>
+            </div>
+            <div class="row-actions">
+              <button class="btn primary sm" id="btnCopyIndReport">📋 Copiar reporte</button>
+              <button class="btn accent sm" id="btnIndToTank">🛢️ Enviar caudal a Tanques →</button>
+            </div>
+            <details class="formula-box">
+              <summary>Ver fórmula y parámetros usados</summary>
+              <pre id="indFormulaDetail"></pre>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. ALMACENAMIENTO, TANQUES Y ESPUMA ==================== -->
+    <section id="panel-tanks" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Capacidad de Tanques y Autonomía <span class="badge">Geometría Exacta</span></h2>
+          <button class="btn sm" id="btnSaveTankPreset">💾 Guardar Preset</button>
+        </div>
+
+        <div class="grid-12">
+          <div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="tankShape">Geometría del tanque</label>
+                <select id="tankShape">
+                  <option value="rect" selected>Rectangular / Cisterna</option>
+                  <option value="cyl_v">Cilíndrico Vertical</option>
+                  <option value="cyl_h">Cilíndrico Horizontal (Autotanque)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="tankDimUnit">Unidad de dimensiones</label>
+                <select id="tankDimUnit">
+                  <option value="m" selected>Metros (m)</option>
+                  <option value="cm">Centímetros (cm)</option>
+                  <option value="ft">Pies (ft)</option>
+                  <option value="in">Pulgadas (in)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-3" id="tankDimsRect">
+              <div class="field">
+                <label for="tankL">Largo (L)</label>
+                <input type="number" id="tankL" step="any" value="4" min="0.01" />
+              </div>
+              <div class="field">
+                <label for="tankW">Ancho (W)</label>
+                <input type="number" id="tankW" step="any" value="2.5" min="0.01" />
+              </div>
+              <div class="field">
+                <label for="tankH">Alto (H)</label>
+                <input type="number" id="tankH" step="any" value="2" min="0.01" />
+              </div>
+            </div>
+
+            <div class="grid-2" id="tankDimsCyl" style="display:none;">
+              <div class="field">
+                <label for="tankD">Diámetro interno (D)</label>
+                <input type="number" id="tankD" step="any" value="2.2" min="0.01" />
+              </div>
+              <div class="field">
+                <label for="tankCylLen" id="tankCylLenLabel">Altura / Longitud</label>
+                <input type="number" id="tankCylLen" step="any" value="5" min="0.01" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="tankFillSlider">Nivel de llenado actual: <strong id="tankFillPctLbl">85%</strong></label>
+              <input type="range" id="tankFillSlider" min="0" max="100" step="0.5" value="85" />
+            </div>
+
+            <div class="grid-3">
+              <div class="field">
+                <label for="tankDead">Reserva muerta (%)</label>
+                <input type="number" id="tankDead" step="any" value="5" min="0" max="50" />
+              </div>
+              <div class="field">
+                <label for="tankRho">Densidad líquido (kg/m³)</label>
+                <input type="number" id="tankRho" step="any" value="1000" min="100" />
+              </div>
+              <div class="field">
+                <label for="tankFlow">Caudal de descarga</label>
+                <div class="input-row">
+                  <input type="number" id="tankFlow" step="any" value="250" min="0.1" />
+                  <select id="tankFlowUnit">
+                    <option value="gpm" selected>GPM</option>
+                    <option value="lpm">L/min</option>
+                    <option value="m3h">m³/h</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="tank-stage">
+              <svg id="tankSvg" width="260" height="165" viewBox="0 0 260 165" aria-label="Esquema del tanque"></svg>
+              <div class="muted" id="tankSvgCaption" style="margin-top:6px; font-family:var(--mono);"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="margin-top:12px;">
+          <div class="kpi">
+            <div class="kpi-label">Capacidad Total (100%)</div>
+            <div class="kpi-val" id="resTankTotalL">—</div>
+            <div class="kpi-sub" id="resTankTotalGal">—</div>
+          </div>
+          <div class="kpi highlight">
+            <div class="kpi-label">Volumen Actual</div>
+            <div class="kpi-val" id="resTankCurrL">—</div>
+            <div class="kpi-sub" id="resTankCurrGal">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Volumen Útil (sin reserva)</div>
+            <div class="kpi-val" id="resTankUsefulL">—</div>
+            <div class="kpi-sub" id="resTankWeight">—</div>
+          </div>
+          <div class="kpi accent">
+            <div class="kpi-label">Autonomía de Descarga</div>
+            <div class="kpi-val" id="resTankTime">—</div>
+            <div class="kpi-sub" id="resTankTimeMin">—</div>
+          </div>
+        </div>
+
+        <details class="formula-box">
+          <summary>Ver cálculo geométrico y parámetros</summary>
+          <pre id="tankFormulaDetail"></pre>
+        </details>
+      </div>
+
+      <!-- Dosificación de Espuma / Concentrados -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Dosificador de Espuma / Concentrados <span class="badge accent">AFFF / FFFP / Aditivos</span></h3>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label for="foamPct">Porcentaje de dosificación (%)</label>
+            <select id="foamPct">
+              <option value="0.5">0.5% (Clase A / Humectante)</option>
+              <option value="1">1% (Hidrocarburos 1%)</option>
+              <option value="3" selected>3% (AFFF estándar 3%)</option>
+              <option value="6">6% (AR-AFFF / Solventes polares 6%)</option>
+              <option value="custom">Personalizado…</option>
+            </select>
+          </div>
+          <div class="field" id="foamCustomField" style="display:none;">
+            <label for="foamCustomPct">% Personalizado</label>
+            <input type="number" id="foamCustomPct" step="any" value="2" min="0.1" max="20" />
+          </div>
+          <div class="field">
+            <label for="foamMinutes">Tiempo de aplicación (min) — 0 = usar todo el tanque útil</label>
+            <input type="number" id="foamMinutes" step="any" value="0" min="0" />
+          </div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi highlight">
+            <div class="kpi-label">Concentrado Requerido</div>
+            <div class="kpi-val" id="resFoamL">—</div>
+            <div class="kpi-sub" id="resFoamGal">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Bidones (20 L / 5 gal US)</div>
+            <div class="kpi-val" id="resFoamPails20">—</div>
+            <div class="kpi-sub" id="resFoamPails5">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Solución Total Estimada</div>
+            <div class="kpi-val" id="resFoamSolL">—</div>
+            <div class="kpi-sub" id="resFoamSolGal">—</div>
+          </div>
+        </div>
+        <div class="row-actions">
+          <button class="btn primary sm" id="btnCopyTankReport">📋 Copiar reporte tanque + espuma</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. PRESETS Y RESPALDO ==================== -->
+    <section id="panel-presets" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Presets Guardados <span class="badge">LocalStorage</span></h2>
+          <div class="row-actions" style="margin-top:0;">
+            <button class="btn primary sm" id="btnExportJson">⬇️ Exportar JSON</button>
+            <label class="btn sm" style="margin:0; cursor:pointer;">
+              ⬆️ Importar JSON
+              <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" />
+            </label>
+            <button class="btn danger sm" id="btnResetAll">🗑️ Borrar datos locales</button>
+          </div>
+        </div>
+        <p class="muted" style="margin-top:0;">Guarda tus configuraciones de mangueras, tuberías o tanques desde cada pestaña y sincronízalas entre Windows y tu celular usando el archivo JSON.</p>
+        <div class="saved-list" id="savedPresetsList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Información de la Aplicación y Soporte <span class="badge accent">v1.02</span></h3>
+        </div>
+        <div class="about-grid">
+          <div class="about-meta">
+            <span>Versión</span>
+            <strong>1.02</strong>
+          </div>
+          <div class="about-meta">
+            <span>Fecha de creación</span>
+            <strong>17 de diciembre de 2026</strong>
+          </div>
+          <div class="about-meta">
+            <span>Creado por</span>
+            <strong>GUSTAVO PANESSO</strong>
+          </div>
+        </div>
+        <div class="support-note">
+          <div>
+            Cualquier anotación, falla o mejora, por favor comunicarla al correo:
+            <a href="mailto:garango499@hotmail.com?subject=HydroConvert%20Pro%20v1.02%20-%20Reporte%20o%20Mejora">garango499@hotmail.com</a>
+          </div>
+          <button class="btn primary sm" id="btnCopySupportEmail">📋 Copiar correo</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="bottom-nav" aria-label="Navegación móvil">
+    <button class="bnav-btn active" data-tab="converter"><span class="ico">⚖️</span>Conversor</button>
+    <button class="bnav-btn" data-tab="fire"><span class="ico">🚒</span>Incendios</button>
+    <button class="bnav-btn" data-tab="industrial"><span class="ico">🏭</span>Industrial</button>
+    <button class="bnav-btn" data-tab="tanks"><span class="ico">🛢️</span>Tanques</button>
+    <button class="bnav-btn" data-tab="presets"><span class="ico">💾</span>Presets</button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  "use strict";
+
+  // ===================== UTILIDADES =====================
+  const $ = (id) => document.getElementById(id);
+  const STORAGE_KEY = "hydroconvert_pro_v1_state";
+
+  function showToast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => t.classList.remove("show"), 2300);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast("Copiado al portapapeles")).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); showToast("Copiado al portapapeles"); } catch (e) { showToast("No se pudo copiar"); }
+    document.body.removeChild(ta);
+  }
+
+  function fmtNum(val, precision = "auto", sci = false) {
+    if (!Number.isFinite(val)) return "—";
+    if (Math.abs(val) === 0) return "0";
+    if (sci) {
+      const p = precision === "auto" ? 4 : Number(precision);
+      return val.toExponential(p);
+    }
+    if (precision !== "auto") {
+      return Number(val).toFixed(Number(precision));
+    }
+    const abs = Math.abs(val);
+    if (abs >= 1e9 || (abs > 0 && abs < 1e-5)) return val.toExponential(5);
+    const cleaned = Number(val.toPrecision(10));
+    if (Math.abs(cleaned) >= 1000) return cleaned.toLocaleString("en-US", { maximumFractionDigits: 4 });
+    return String(cleaned);
+  }
+
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { theme: "dark", customUnits: [], presets: [] };
+      const parsed = JSON.parse(raw);
+      return {
+        theme: parsed.theme || "dark",
+        customUnits: Array.isArray(parsed.customUnits) ? parsed.customUnits : [],
+        presets: Array.isArray(parsed.presets) ? parsed.presets : []
+      };
+    } catch (e) {
+      return { theme: "dark", customUnits: [], presets: [] };
+    }
+  }
+
+  let store = loadStore();
+  function saveStore() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+  }
+
+  // ===================== TEMA Y NAVEGACIÓN =====================
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    $("btnTheme").textContent = theme === "dark" ? "☀️ Claro" : "🌙 Oscuro";
+    store.theme = theme;
+    saveStore();
+  }
+  applyTheme(store.theme);
+  $("btnTheme").addEventListener("click", () => applyTheme(store.theme === "dark" ? "light" : "dark"));
+
+  function switchTab(tabId) {
+    document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+    document.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
+    const target = $("panel-" + tabId);
+    if (target) target.classList.add("active");
+    if (tabId === "presets") renderPresets();
+  }
+  document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+  // ===================== 1. MOTOR DE UNIDADES (SI / NIST) =====================
+  const CATEGORIES = [
+    {
+      id: "pressure", name: "Presión", base: "Pa",
+      units: [
+        { id: "psi", name: "Libra por pulgada² (PSI)", sym: "psi", f: 6894.757293168 },
+        { id: "bar", name: "Bar", sym: "bar", f: 100000 },
+        { id: "kpa", name: "Kilopascal", sym: "kPa", f: 1000 },
+        { id: "mpa", name: "Megapascal", sym: "MPa", f: 1000000 },
+        { id: "pa", name: "Pascal", sym: "Pa", f: 1 },
+        { id: "mbar", name: "Milibar / hPa", sym: "mbar", f: 100 },
+        { id: "atm", name: "Atmósfera estándar", sym: "atm", f: 101325 },
+        { id: "kgfcm2", name: "Kilogramo-fuerza/cm²", sym: "kgf/cm²", f: 98066.5 },
+        { id: "mh2o", name: "Metro columna agua (mH₂O)", sym: "mH₂O", f: 9806.65 },
+        { id: "fth2o", name: "Pie columna agua (ftH₂O)", sym: "ftH₂O", f: 2989.06692 },
+        { id: "mmhg", name: "Milímetro de mercurio", sym: "mmHg", f: 133.322387415 },
+        { id: "inhg", name: "Pulgada de mercurio", sym: "inHg", f: 3386.388666667 }
+      ]
+    },
+    {
+      id: "flow", name: "Caudal", base: "m³/s",
+      units: [
+        { id: "gpm_us", name: "Galones por minuto (US)", sym: "GPM", f: 0.0000630901964 },
+        { id: "lpm", name: "Litros por minuto", sym: "L/min", f: 1 / 60000 },
+        { id: "lps", name: "Litros por segundo", sym: "L/s", f: 0.001 },
+        { id: "m3h", name: "Metros cúbicos por hora", sym: "m³/h", f: 1 / 3600 },
+        { id: "m3s", name: "Metros cúbicos por segundo", sym: "m³/s", f: 1 },
+        { id: "lph", name: "Litros por hora", sym: "L/h", f: 1 / 3600000 },
+        { id: "gpm_imp", name: "Galones por minuto (Imp)", sym: "GPM Imp", f: 0.00007576816667 },
+        { id: "cfm", name: "Pies cúbicos por minuto", sym: "CFM", f: 0.0004719474432 },
+        { id: "bbld", name: "Barriles petróleo / día", sym: "bbl/d", f: 0.158987294928 / 86400 }
+      ]
+    },
+    {
+      id: "length", name: "Longitud", base: "m",
+      units: [
+        { id: "m", name: "Metro", sym: "m", f: 1 },
+        { id: "ft", name: "Pie", sym: "ft", f: 0.3048 },
+        { id: "in", name: "Pulgada", sym: "in", f: 0.0254 },
+        { id: "cm", name: "Centímetro", sym: "cm", f: 0.01 },
+        { id: "mm", name: "Milímetro", sym: "mm", f: 0.001 },
+        { id: "km", name: "Kilómetro", sym: "km", f: 1000 },
+        { id: "yd", name: "Yarda", sym: "yd", f: 0.9144 },
+        { id: "mi", name: "Milla terrestre", sym: "mi", f: 1609.344 },
+        { id: "nmi", name: "Milla náutica", sym: "nmi", f: 1852 },
+        { id: "um", name: "Micrómetro", sym: "µm", f: 1e-6 }
+      ]
+    },
+    {
+      id: "volume", name: "Volumen", base: "L",
+      units: [
+        { id: "l", name: "Litro", sym: "L", f: 1 },
+        { id: "gal_us", name: "Galón (US)", sym: "gal US", f: 3.785411784 },
+        { id: "m3", name: "Metro cúbico", sym: "m³", f: 1000 },
+        { id: "ml", name: "Mililitro / cm³", sym: "mL", f: 0.001 },
+        { id: "gal_imp", name: "Galón Imperial (UK)", sym: "gal UK", f: 4.54609 },
+        { id: "ft3", name: "Pie cúbico", sym: "ft³", f: 28.316846592 },
+        { id: "in3", name: "Pulgada cúbica", sym: "in³", f: 0.016387064 },
+        { id: "bbl", name: "Barril petróleo (42 gal)", sym: "bbl", f: 158.987294928 },
+        { id: "qt_us", name: "Cuarto (US)", sym: "qt", f: 0.946352946 }
+      ]
+    },
+    {
+      id: "temp", name: "Temperatura", base: "K", affine: true,
+      units: [
+        { id: "c", name: "Grados Celsius", sym: "°C", toBase: (v) => v + 273.15, fromBase: (k) => k - 273.15 },
+        { id: "f", name: "Grados Fahrenheit", sym: "°F", toBase: (v) => (v - 32) * 5 / 9 + 273.15, fromBase: (k) => (k - 273.15) * 9 / 5 + 32 },
+        { id: "k", name: "Kelvin", sym: "K", toBase: (v) => v, fromBase: (k) => k },
+        { id: "r", name: "Rankine", sym: "°R", toBase: (v) => v * 5 / 9, fromBase: (k) => k * 9 / 5 }
+      ]
+    },
+    {
+      id: "mass", name: "Masa / Peso", base: "kg",
+      units: [
+        { id: "kg", name: "Kilogramo", sym: "kg", f: 1 },
+        { id: "lb", name: "Libra (avoirdupois)", sym: "lb", f: 0.45359237 },
+        { id: "g", name: "Gramo", sym: "g", f: 0.001 },
+        { id: "mg", name: "Miligramo", sym: "mg", f: 1e-6 },
+        { id: "t", name: "Tonelada métrica", sym: "t", f: 1000 },
+        { id: "oz", name: "Onza", sym: "oz", f: 0.028349523125 },
+        { id: "ton_us", name: "Tonelada corta (US)", sym: "ton US", f: 907.18474 }
+      ]
+    },
+    {
+      id: "area", name: "Área", base: "m²",
+      units: [
+        { id: "m2", name: "Metro cuadrado", sym: "m²", f: 1 },
+        { id: "ft2", name: "Pie cuadrado", sym: "ft²", f: 0.09290304 },
+        { id: "in2", name: "Pulgada cuadrada", sym: "in²", f: 0.00064516 },
+        { id: "cm2", name: "Centímetro cuadrado", sym: "cm²", f: 0.0001 },
+        { id: "mm2", name: "Milímetro cuadrado", sym: "mm²", f: 1e-6 },
+        { id: "ha", name: "Hectárea", sym: "ha", f: 10000 },
+        { id: "km2", name: "Kilómetro cuadrado", sym: "km²", f: 1e6 },
+        { id: "acre", name: "Acre", sym: "ac", f: 4046.8564224 }
+      ]
+    },
+    {
+      id: "speed", name: "Velocidad", base: "m/s",
+      units: [
+        { id: "ms", name: "Metros por segundo", sym: "m/s", f: 1 },
+        { id: "kmh", name: "Kilómetros por hora", sym: "km/h", f: 1 / 3.6 },
+        { id: "fts", name: "Pies por segundo", sym: "ft/s", f: 0.3048 },
+        { id: "mph", name: "Millas por hora", sym: "mph", f: 0.44704 },
+        { id: "kt", name: "Nudos (aviación/mar)", sym: "kt", f: 1852 / 3600 }
+      ]
+    },
+    {
+      id: "power", name: "Potencia", base: "W",
+      units: [
+        { id: "kw", name: "Kilovatio", sym: "kW", f: 1000 },
+        { id: "hp", name: "Caballo de fuerza (HP mec.)", sym: "HP", f: 745.69987158227 },
+        { id: "cv", name: "Caballo de vapor (CV métr.)", sym: "CV", f: 735.49875 },
+        { id: "w", name: "Vatio (Watt)", sym: "W", f: 1 },
+        { id: "mw", name: "Megavatio", sym: "MW", f: 1e6 },
+        { id: "btuh", name: "BTU por hora", sym: "BTU/h", f: 0.29307107 }
+      ]
+    },
+    {
+      id: "energy", name: "Energía", base: "J",
+      units: [
+        { id: "kj", name: "Kilojulio", sym: "kJ", f: 1000 },
+        { id: "btu", name: "BTU (IT)", sym: "BTU", f: 1055.05585262 },
+        { id: "kwh", name: "Kilovatio-hora", sym: "kWh", f: 3.6e6 },
+        { id: "j", name: "Julio", sym: "J", f: 1 },
+        { id: "mj", name: "Megajulio", sym: "MJ", f: 1e6 },
+        { id: "kcal", name: "Kilocaloría", sym: "kcal", f: 4184 },
+        { id: "ftlbf", name: "Pie-libra fuerza", sym: "ft·lbf", f: 1.3558179483314 }
+      ]
+    },
+    {
+      id: "density", name: "Densidad", base: "kg/m³",
+      units: [
+        { id: "kgm3", name: "Kilogramo / m³", sym: "kg/m³", f: 1 },
+        { id: "gcm3", name: "Gramo / cm³ (o kg/L)", sym: "g/cm³", f: 1000 },
+        { id: "lbft3", name: "Libra / pie³", sym: "lb/ft³", f: 16.01846337396 },
+        { id: "lbgal", name: "Libra / galón US", sym: "lb/gal", f: 119.8264273169 }
+      ]
+    },
+    {
+      id: "force", name: "Fuerza", base: "N",
+      units: [
+        { id: "n", name: "Newton", sym: "N", f: 1 },
+        { id: "kn", name: "Kilonewton", sym: "kN", f: 1000 },
+        { id: "lbf", name: "Libra-fuerza", sym: "lbf", f: 4.4482216152605 },
+        { id: "kgf", name: "Kilogramo-fuerza", sym: "kgf", f: 9.80665 }
+      ]
+    },
+    {
+      id: "time", name: "Tiempo", base: "s",
+      units: [
+        { id: "s", name: "Segundo", sym: "s", f: 1 },
+        { id: "min", name: "Minuto", sym: "min", f: 60 },
+        { id: "h", name: "Hora", sym: "h", f: 3600 },
+        { id: "d", name: "Día", sym: "d", f: 86400 },
+        { id: "ms", name: "Milisegundo", sym: "ms", f: 0.001 }
+      ]
+    }
+  ];
+
+  let activeCatId = "pressure";
+  let fromUnitId = "psi";
+  let toUnitId = "bar";
+
+  function getCat(id) { return CATEGORIES.find((c) => c.id === id) || CATEGORIES[0]; }
+
+  function renderCategoryChips() {
+    const box = $("categoryChips");
+    box.innerHTML = "";
+    CATEGORIES.forEach((c) => {
+      const btn = document.createElement("button");
+      btn.className = "chip" + (c.id === activeCatId ? " active" : "");
+      btn.textContent = c.name;
+      btn.addEventListener("click", () => {
+        activeCatId = c.id;
+        fromUnitId = c.units[0].id;
+        toUnitId = c.units[Math.min(1, c.units.length - 1)].id;
+        renderCategoryChips();
+        renderUnitLists();
+        calcConverter();
+      });
+      box.appendChild(btn);
+    });
+  }
+
+  function renderUnitLists() {
+    const cat = getCat(activeCatId);
+    const fl = $("fromUnitList");
+    const tl = $("toUnitList");
+    fl.innerHTML = "";
+    tl.innerHTML = "";
+    cat.units.forEach((u) => {
+      const i1 = document.createElement("div");
+      i1.className = "unit-item" + (u.id === fromUnitId ? " selected" : "");
+      i1.innerHTML = `<span>${u.name}</span><span class="unit-sym">${u.sym}</span>`;
+      i1.addEventListener("click", () => { fromUnitId = u.id; renderUnitLists(); calcConverter(); });
+      fl.appendChild(i1);
+
+      const i2 = document.createElement("div");
+      i2.className = "unit-item" + (u.id === toUnitId ? " selected" : "");
+      i2.innerHTML = `<span>${u.name}</span><span class="unit-sym">${u.sym}</span>`;
+      i2.addEventListener("click", () => { toUnitId = u.id; renderUnitLists(); calcConverter(); });
+      tl.appendChild(i2);
+    });
+  }
+
+  function calcConverter() {
+    const val = parseFloat($("convInput").value);
+    const cat = getCat(activeCatId);
+    const uFrom = cat.units.find((u) => u.id === fromUnitId) || cat.units[0];
+    const uTo = cat.units.find((u) => u.id === toUnitId) || cat.units[0];
+    const prec = $("convPrecision").value;
+    const sci = $("convSci").checked;
+
+    if (!Number.isFinite(val)) {
+      $("convOutput").textContent = "—";
+      $("convFormulaLine").textContent = "";
+      return;
+    }
+
+    let res;
+    if (cat.affine) {
+      res = uTo.fromBase(uFrom.toBase(val));
+      $("convFormulaLine").textContent = `${val} ${uFrom.sym} → ${uTo.sym} (conversión afín vía Kelvin)`;
+    } else {
+      res = (val * uFrom.f) / uTo.f;
+      const ratio = uFrom.f / uTo.f;
+      $("convFormulaLine").textContent = `1 ${uFrom.sym} = ${fmtNum(ratio, "auto", false)} ${uTo.sym}`;
+    }
+    $("convOutput").textContent = `${fmtNum(res, prec, sci)} ${uTo.sym}`;
+  }
+
+  $("convInput").addEventListener("input", calcConverter);
+  $("convPrecision").addEventListener("change", calcConverter);
+  $("convSci").addEventListener("change", calcConverter);
+  $("btnSwapUnits").addEventListener("click", () => {
+    const tmp = fromUnitId; fromUnitId = toUnitId; toUnitId = tmp;
+    renderUnitLists();
+    calcConverter();
+  });
+  $("btnCopyConv").addEventListener("click", () => copyText($("convOutput").textContent));
+
+  // Global search
+  $("globalUnitSearch").addEventListener("input", () => {
+    const q = $("globalUnitSearch").value.trim().toLowerCase();
+    const box = $("globalSearchResults");
+    if (!q) { box.classList.remove("open"); box.innerHTML = ""; return; }
+    const hits = [];
+    CATEGORIES.forEach((cat) => {
+      cat.units.forEach((u) => {
+        if (u.name.toLowerCase().includes(q) || u.sym.toLowerCase().includes(q) || cat.name.toLowerCase().includes(q)) {
+          hits.push({ cat, u });
+        }
+      });
+    });
+    if (!hits.length) {
+      box.innerHTML = `<div class="search-hit muted">Sin coincidencias para "${q}"</div>`;
+      box.classList.add("open");
+      return;
+    }
+    box.innerHTML = "";
+    hits.slice(0, 12).forEach(({ cat, u }) => {
+      const div = document.createElement("div");
+      div.className = "search-hit";
+      div.innerHTML = `<span><strong>${u.name}</strong> (${u.sym})</span><span class="muted">${cat.name}</span>`;
+      div.addEventListener("click", () => {
+        activeCatId = cat.id;
+        fromUnitId = u.id;
+        toUnitId = (cat.units.find((x) => x.id !== u.id) || u).id;
+        renderCategoryChips();
+        renderUnitLists();
+        calcConverter();
+        box.classList.remove("open");
+        $("globalUnitSearch").value = "";
+      });
+      box.appendChild(div);
+    });
+    box.classList.add("open");
+  });
+
+  // Custom conversions
+  function renderCustomUnits() {
+    const box = $("customConvList");
+    if (!store.customUnits.length) {
+      box.innerHTML = `<div class="muted">Aún no hay conversiones personalizadas guardadas.</div>`;
+      return;
+    }
+    box.innerHTML = "";
+    store.customUnits.forEach((cu, idx) => {
+      const valIn = parseFloat($("convInput").value) || 1;
+      const out = valIn * cu.factor;
+      const div = document.createElement("div");
+      div.className = "saved-item";
+      div.innerHTML = `
+        <div>
+          <strong>${cu.from} → ${cu.to}</strong>
+          <div class="muted" style="font-family:var(--mono);">1 ${cu.from} = ${cu.factor} ${cu.to} | Para ${valIn}: <strong>${fmtNum(out)} ${cu.to}</strong></div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn sm" data-cu-copy="${idx}">📋</button>
+          <button class="btn danger sm" data-cu-del="${idx}">✕</button>
+        </div>`;
+      box.appendChild(div);
+    });
+    box.querySelectorAll("[data-cu-copy]").forEach((b) => b.addEventListener("click", () => {
+      const cu = store.customUnits[Number(b.dataset.cuCopy)];
+      const valIn = parseFloat($("convInput").value) || 1;
+      copyText(`${valIn} ${cu.from} = ${fmtNum(valIn * cu.factor)} ${cu.to}`);
+    }));
+    box.querySelectorAll("[data-cu-del]").forEach((b) => b.addEventListener("click", () => {
+      store.customUnits.splice(Number(b.dataset.cuDel), 1);
+      saveStore();
+      renderCustomUnits();
+    }));
+  }
+
+  $("btnAddCustom").addEventListener("click", () => {
+    const from = $("custFrom").value.trim();
+    const to = $("custTo").value.trim();
+    const factor = parseFloat($("custFactor").value);
+    if (!from || !to || !Number.isFinite(factor) || factor === 0) {
+      showToast("Completa origen, factor válido y destino");
+      return;
+    }
+    store.customUnits.push({ from, to, factor });
+    saveStore();
+    $("custFrom").value = ""; $("custTo").value = ""; $("custFactor").value = "";
+    renderCustomUnits();
+    showToast("Conversión personalizada guardada");
+  });
+  $("convInput").addEventListener("input", renderCustomUnits);
+
+  // ===================== 2. HIDRÁULICA CONTRA INCENDIOS =====================
+  function flowToGpm(val, unit) {
+    if (unit === "gpm") return val;
+    if (unit === "lpm") return val / 3.785411784;
+    if (unit === "lps") return (val * 60) / 3.785411784;
+    if (unit === "m3h") return (val * 1000 / 60) / 3.785411784;
+    return val;
+  }
+  function pressToPsi(val, unit) {
+    if (unit === "psi") return val;
+    if (unit === "bar") return val * 14.503773773;
+    if (unit === "kpa") return val * 0.14503773773;
+    return val;
+  }
+
+  let lastFireReport = "";
+  let lastFireGpm = 150;
+
+  function calcFire() {
+    const qRaw = parseFloat($("fireFlow").value);
+    const qUnit = $("fireFlowUnit").value;
+    const npRaw = parseFloat($("fireNP").value);
+    const npUnit = $("fireNPUnit").value;
+    const C = parseFloat($("fireC").value);
+    const lines = parseInt($("fireLines").value, 10) || 1;
+    const lenRaw = parseFloat($("fireLen").value);
+    const lenUnit = $("fireLenUnit").value;
+    const elevRaw = parseFloat($("fireElev").value) || 0;
+    const elevUnit = $("fireElevUnit").value;
+    const elevMode = $("fireElevMode").value;
+    const accPsi = parseFloat($("fireAcc").value) || 0;
+
+    if (!Number.isFinite(qRaw) || !Number.isFinite(npRaw) || !Number.isFinite(C) || !Number.isFinite(lenRaw) || qRaw < 0 || npRaw < 0 || C <= 0 || lenRaw < 0) {
+      $("fireAlerts").innerHTML = `<div class="alert danger">⚠️ Revisa que caudal, NP, coeficiente C y longitud sean válidos y positivos.</div>`;
+      return;
+    }
+
+    const qTotalGpm = flowToGpm(qRaw, qUnit);
+    lastFireGpm = qTotalGpm;
+    const qLineGpm = qTotalGpm / lines;
+    const npPsi = pressToPsi(npRaw, npUnit);
+    const lenFt = lenUnit === "m" ? lenRaw / 0.3048 : lenRaw;
+
+    // FL = C * (Q_line / 100)^2 * (L_ft / 100)
+    const flPsi = C * Math.pow(qLineGpm / 100, 2) * (lenFt / 100);
+
+    // Elevación
+    let epPsi = 0;
+    let elevDesc = "";
+    if (elevUnit === "floors") {
+      // 1 piso = 10 ft aprox (o 5 psi/piso en regla de campo)
+      epPsi = elevMode === "field" ? elevRaw * 5 : (elevRaw * 10) * 0.4335275;
+      elevDesc = `${elevRaw} pisos`;
+    } else {
+      const elevFt = elevUnit === "m" ? elevRaw / 0.3048 : elevRaw;
+      epPsi = elevMode === "field" ? elevFt * 0.5 : elevFt * 0.4335275;
+      elevDesc = `${elevRaw} ${elevUnit} (${elevFt.toFixed(1)} ft)`;
+    }
+
+    const pdpPsi = Math.max(0, npPsi + flPsi + accPsi + epPsi);
+    const psiToBar = (p) => p / 14.503773773;
+
+    $("resFirePDP_psi").textContent = `${pdpPsi.toFixed(1)} psi`;
+    $("resFirePDP_bar").textContent = `${psiToBar(pdpPsi).toFixed(2)} bar (${(pdpPsi * 6.89476).toFixed(0)} kPa)`;
+    $("resFireFL_psi").textContent = `${flPsi.toFixed(1)} psi`;
+    $("resFireFL_bar").textContent = `${psiToBar(flPsi).toFixed(2)} bar`;
+    $("resFireEP_psi").textContent = `${epPsi >= 0 ? "+" : ""}${epPsi.toFixed(1)} psi`;
+    $("resFireEP_bar").textContent = `${epPsi >= 0 ? "+" : ""}${psiToBar(epPsi).toFixed(2)} bar`;
+    $("resFireQLine").textContent = `${qLineGpm.toFixed(1)} GPM`;
+    $("resFireQTotalLpm").textContent = `Total: ${(qTotalGpm * 3.785411784).toFixed(0)} L/min`;
+
+    // Alertas operativas
+    let alerts = "";
+    if (pdpPsi > 250) {
+      alerts += `<div class="alert danger">🚨 <strong>PDP muy elevada (${pdpPsi.toFixed(0)} psi):</strong> supera el rango típico de operación segura de mangueras de ataque. Considera mayor diámetro o línea paralela.</div>`;
+    } else if (flPsi > 80) {
+      alerts += `<div class="alert warn">⚠️ <strong>Fricción alta (${flPsi.toFixed(1)} psi):</strong> el diámetro elegido genera gran caída de presión para este caudal.</div>`;
+    } else {
+      alerts += `<div class="alert ok">✅ Presión de descarga dentro de parámetros operativos habituales.</div>`;
+    }
+    $("fireAlerts").innerHTML = alerts;
+
+    const hoseText = $("fireHose").options[$("fireHose").selectedIndex].text;
+    const detail = [
+      `PDP = NP + FL + P_acc + EP`,
+      `NP  = ${npPsi.toFixed(2)} psi`,
+      `FL  = C × (Q_línea / 100)² × (L_ft / 100)`,
+      `    = ${C} × (${qLineGpm.toFixed(2)} / 100)² × (${lenFt.toFixed(1)} / 100) = ${flPsi.toFixed(2)} psi`,
+      `Acc = ${accPsi.toFixed(2)} psi`,
+      `EP  = ${epPsi >= 0 ? "+" : ""}${epPsi.toFixed(2)} psi (${elevDesc}, modo: ${elevMode === "field" ? "regla de campo" : "física exacta"})`,
+      `-----------------------------------------`,
+      `PDP = ${pdpPsi.toFixed(2)} psi = ${psiToBar(pdpPsi).toFixed(2)} bar`,
+      `Tendido: ${lines} línea(s) de ${hoseText} | Q total = ${qTotalGpm.toFixed(1)} GPM (${(qTotalGpm * 3.78541).toFixed(0)} L/min)`
+    ].join("\n");
+    $("fireFormulaDetail").textContent = detail;
+    lastFireReport = `🚒 REPORTE HIDRÁULICA INCENDIOS (HydroConvert Pro v1.02)\n${detail}`;
+  }
+
+  $("fireHose").addEventListener("change", () => {
+    const opt = $("fireHose").options[$("fireHose").selectedIndex];
+    $("fireC").value = opt.dataset.c;
+    calcFire();
+  });
+  $("fireAccQuick").addEventListener("change", () => {
+    if ($("fireAccQuick").value !== "") {
+      $("fireAcc").value = $("fireAccQuick").value;
+      $("fireAccQuick").value = "";
+      calcFire();
+    }
+  });
+  ["fireFlow", "fireFlowUnit", "fireNP", "fireNPUnit", "fireC", "fireLines", "fireLen", "fireLenUnit", "fireElev", "fireElevUnit", "fireElevMode", "fireAcc"]
+    .forEach((id) => $(id).addEventListener("input", calcFire));
+
+  document.querySelectorAll("[data-fpreset]").forEach((btn) => btn.addEventListener("click", () => {
+    const p = btn.dataset.fpreset;
+    $("fireFlowUnit").value = "gpm"; $("fireNPUnit").value = "psi"; $("fireLenUnit").value = "m"; $("fireElev").value = "0"; $("fireAcc").value = "0";
+    if (p === "175") { $("fireFlow").value = 150; $("fireNP").value = 100; $("fireHose").value = "1.75"; $("fireC").value = 15.5; $("fireLines").value = "1"; $("fireLen").value = 50; }
+    if (p === "250") { $("fireFlow").value = 250; $("fireNP").value = 50; $("fireHose").value = "2.5"; $("fireC").value = 2; $("fireLines").value = "1"; $("fireLen").value = 60; }
+    if (p === "monitor") { $("fireFlow").value = 500; $("fireNP").value = 80; $("fireHose").value = "2.5"; $("fireC").value = 2; $("fireLines").value = "2"; $("fireLen").value = 60; $("fireAcc").value = 25; }
+    if (p === "ldh") { $("fireFlow").value = 1000; $("fireNP").value = 20; $("fireHose").value = "5.0"; $("fireC").value = 0.08; $("fireLines").value = "1"; $("fireLen").value = 100; }
+    calcFire();
+    showToast("Preset de campo aplicado");
+  }));
+
+  $("btnCopyFireReport").addEventListener("click", () => copyText(lastFireReport));
+  $("btnFireToTank").addEventListener("click", () => {
+    $("tankFlow").value = lastFireGpm.toFixed(1);
+    $("tankFlowUnit").value = "gpm";
+    calcTank();
+    switchTab("tanks");
+    showToast(`Caudal (${lastFireGpm.toFixed(1)} GPM) enviado a Tanques`);
+  });
+
+  // Sub-calculadora Boquillas
+  let lastNozGpm = 210, lastNozNP = 50;
+  function calcNozzle() {
+    const type = $("nozType").value;
+    $("nozDiamField").style.display = type === "smooth" ? "block" : "none";
+    $("nozFogQField").style.display = type === "fog" ? "block" : "none";
+
+    const np = parseFloat($("nozNP").value);
+    if (!Number.isFinite(np) || np <= 0) return;
+
+    let qGpm, nrLbf;
+    if (type === "smooth") {
+      const d = parseFloat($("nozDiam").value);
+      qGpm = 29.7 * d * d * Math.sqrt(np);
+      nrLbf = 1.57 * d * d * np;
+    } else {
+      qGpm = parseFloat($("nozFogQ").value) || 0;
+      nrLbf = 0.0505 * qGpm * Math.sqrt(np);
+    }
+    lastNozGpm = qGpm; lastNozNP = np;
+    $("resNozQ").textContent = `${qGpm.toFixed(1)} GPM`;
+    $("resNozQLpm").textContent = `${(qGpm * 3.785411784).toFixed(0)} L/min (${(qGpm * 3.785411784 / 60).toFixed(2)} L/s)`;
+    $("resNozNR").textContent = `${nrLbf.toFixed(1)} lbf`;
+    $("resNozNRKg").textContent = `${(nrLbf * 0.45359237).toFixed(1)} kgf (${(nrLbf * 4.44822).toFixed(0)} N)`;
+
+    if (nrLbf > 75) {
+      $("nozAlert").innerHTML = `<div class="alert danger">🚨 <strong>Alerta de Reacción (${nrLbf.toFixed(1)} lbf &gt; 75 lbf):</strong> Excede el límite controlable por un solo bombero en línea manual. Requiere al menos 2 operadores o monitor fijo.</div>`;
+    } else {
+      $("nozAlert").innerHTML = `<div class="alert ok">✅ Fuerza de reacción manejable para línea manual (${nrLbf.toFixed(1)} lbf ≤ 75 lbf).</div>`;
+    }
+  }
+  ["nozType", "nozDiam", "nozFogQ", "nozNP"].forEach((id) => $(id).addEventListener("input", calcNozzle));
+  $("nozType").addEventListener("change", () => {
+    $("nozNP").value = $("nozType").value === "smooth" ? 50 : 100;
+    calcNozzle();
+  });
+  $("btnApplyNozzle").addEventListener("click", () => {
+    $("fireFlow").value = lastNozGpm.toFixed(1);
+    $("fireFlowUnit").value = "gpm";
+    $("fireNP").value = lastNozNP.toFixed(1);
+    $("fireNPUnit").value = "psi";
+    calcFire();
+    showToast("Caudal y presión de boquilla aplicados al bombeo");
+  });
+
+  // ===================== 3. HIDRÁULICA INDUSTRIAL Y TUBERÍAS =====================
+  let lastIndReport = "";
+  let lastIndGpm = 250;
+
+  function calcIndustrial() {
+    const method = $("indMethod").value;
+    const qRaw = parseFloat($("indFlow").value);
+    const qUnit = $("indFlowUnit").value;
+    const dRaw = parseFloat($("indDiam").value);
+    const dUnit = $("indDiamUnit").value;
+    const lRaw = parseFloat($("indLen").value);
+    const lUnit = $("indLenUnit").value;
+    const zRaw = parseFloat($("indStatic").value) || 0;
+    const zUnit = $("indStaticUnit").value;
+    const sumK = parseFloat($("indSumK").value) || 0;
+    const pOutRaw = parseFloat($("indPOut").value) || 0;
+    const pOutUnit = $("indPOutUnit").value;
+    const cHW = parseFloat($("indCHW").value);
+    const epsMm = parseFloat($("indEps").value);
+    const effPct = parseFloat($("indEff").value);
+    const rho = parseFloat($("indRho").value);
+    const nuCst = parseFloat($("indNu").value);
+
+    if (![qRaw, dRaw, lRaw, cHW, epsMm, effPct, rho, nuCst].every(Number.isFinite) || qRaw <= 0 || dRaw <= 0 || lRaw < 0 || effPct <= 0 || effPct > 100 || rho <= 0 || nuCst <= 0) {
+      $("indAlerts").innerHTML = `<div class="alert danger">⚠️ Revisa los parámetros (caudal, diámetro, eficiencia 1–100%, densidad y viscosidad positivos).</div>`;
+      return;
+    }
+
+    const g = 9.80665;
+    // Normalización a SI
+    let Q = 0; // m3/s
+    if (qUnit === "gpm") Q = qRaw * 0.0000630901964;
+    else if (qUnit === "m3h") Q = qRaw / 3600;
+    else if (qUnit === "lpm") Q = qRaw / 60000;
+    else if (qUnit === "lps") Q = qRaw / 1000;
+    lastIndGpm = Q / 0.0000630901964;
+
+    const D = dUnit === "in" ? dRaw * 0.0254 : dRaw / 1000; // m
+    const L = lUnit === "ft" ? lRaw * 0.3048 : lRaw; // m
+    const dz = zUnit === "ft" ? zRaw * 0.3048 : zRaw; // m
+    let pOutPa = 0;
+    if (pOutUnit === "bar") pOutPa = pOutRaw * 1e5;
+    else if (pOutUnit === "psi") pOutPa = pOutRaw * 6894.757293168;
+    else if (pOutUnit === "kpa") pOutPa = pOutRaw * 1000;
+
+    const A = Math.PI * D * D / 4;
+    const v = Q / A; // m/s
+    const nu = nuCst * 1e-6; // m2/s
+    const Re = (v * D) / nu;
+    const eps = epsMm / 1000; // m
+
+    let regime = "Turbulento";
+    let f = 0.02;
+    if (Re < 2300) {
+      regime = "Laminar";
+      f = 64 / Re;
+    } else {
+      if (Re < 4000) regime = "Transición";
+      // Swamee-Jain explícito
+      const term = (eps / (3.7 * D)) + (5.74 / Math.pow(Re, 0.9));
+      f = 0.25 / Math.pow(Math.log10(term), 2);
+    }
+
+    let hf = 0; // m columna de fluido
+    let methodNote = "";
+    if (method === "hw") {
+      // Hazen-Williams SI: hf = 10.67 * L * Q^1.852 / (C^1.852 * D^4.8704)
+      hf = 10.67 * L * Math.pow(Q, 1.852) / (Math.pow(cHW, 1.852) * Math.pow(D, 4.8704));
+      methodNote = `Hazen-Williams (C_HW = ${cHW})`;
+    } else {
+      hf = f * (L / D) * (v * v / (2 * g));
+      methodNote = `Darcy-Weisbach (Swamee-Jain, f = ${f.toFixed(4)}, ε = ${epsMm} mm)`;
+    }
+
+    const hm = sumK * (v * v / (2 * g));
+    const hOut = pOutPa / (rho * g);
+    const tdh = Math.max(0, dz + hf + hm + hOut);
+    const tdhPa = tdh * rho * g;
+    const hfPa = hf * rho * g;
+
+    const pHydW = rho * g * Q * tdh;
+    const pShaftW = pHydW / (effPct / 100);
+    const pShaftKW = pShaftW / 1000;
+    const pShaftHP = pShaftW / 745.69987158;
+
+    $("resIndTDH_m").textContent = `${tdh.toFixed(2)} m`;
+    $("resIndTDH_p").textContent = `${(tdhPa / 1e5).toFixed(2)} bar · ${(tdhPa / 6894.757).toFixed(1)} psi`;
+    $("resIndHf_m").textContent = `${hf.toFixed(2)} m`;
+    $("resIndHf_p").textContent = `${(hfPa / 1e5).toFixed(2)} bar · ${(hfPa / 6894.757).toFixed(1)} psi`;
+    $("resIndVel").textContent = `${v.toFixed(2)} m/s`;
+    $("resIndVelFt").textContent = `${(v / 0.3048).toFixed(2)} ft/s`;
+    $("resIndRe").textContent = Re >= 1e5 ? Re.toExponential(2) : Math.round(Re).toLocaleString("en-US");
+    $("resIndRegime").textContent = `Régimen: ${regime}`;
+    $("resIndHm").textContent = `${hm.toFixed(2)} m`;
+    $("resIndFactorF").textContent = `f = ${f.toFixed(4)} | ΣK = ${sumK}`;
+    $("resIndPowerHP").textContent = `${pShaftHP.toFixed(2)} HP`;
+    $("resIndPowerKW").textContent = `${pShaftKW.toFixed(2)} kW (Hid: ${(pHydW / 1000).toFixed(2)} kW)`;
+
+    let alerts = "";
+    if (method === "hw" && Math.abs(rho - 998) > 30) {
+      alerts += `<div class="alert warn">⚠️ <strong>Hazen-Williams</strong> está calibrado para agua a ~20 °C. Para este fluido (ρ=${rho} kg/m³), usa <strong>Darcy-Weisbach</strong>.</div>`;
+    }
+    if (v > 3.0) {
+      alerts += `<div class="alert danger">🚨 <strong>Velocidad excesiva (${v.toFixed(2)} m/s &gt; 3.0 m/s):</strong> Alto riesgo de erosión, ruido, golpe de ariete y pérdidas altas. Aumenta el diámetro.</div>`;
+    } else if (v < 0.6) {
+      alerts += `<div class="alert warn">⚠️ <strong>Velocidad baja (${v.toFixed(2)} m/s &lt; 0.6 m/s):</strong> Posible sedimentación de sólidos o tubería sobredimensionada.</div>`;
+    } else {
+      alerts += `<div class="alert ok">✅ Velocidad en rango óptimo industrial (0.6 – 3.0 m/s).</div>`;
+    }
+    $("indAlerts").innerHTML = alerts;
+
+    const detail = [
+      `Método: ${methodNote}`,
+      `SI: Q = ${(Q * 1000).toFixed(3)} L/s (${(Q * 3600).toFixed(2)} m³/h) | D = ${(D * 1000).toFixed(1)} mm | L = ${L.toFixed(1)} m`,
+      `Fluido: ρ = ${rho} kg/m³ | ν = ${nuCst} cSt | v = ${v.toFixed(3)} m/s | Re = ${Re.toFixed(0)} (${regime})`,
+      `TDH = Δz (${dz.toFixed(2)} m) + hf (${hf.toFixed(2)} m) + hm (${hm.toFixed(2)} m) + h_desc (${hOut.toFixed(2)} m) = ${tdh.toFixed(2)} m`,
+      `Presión bomba requerida = ${(tdhPa / 1e5).toFixed(2)} bar (${(tdhPa / 6894.757).toFixed(1)} psi)`,
+      `Potencia hidráulica = ${(pHydW / 1000).toFixed(2)} kW | Potencia al eje (η=${effPct}%) = ${pShaftKW.toFixed(2)} kW (${pShaftHP.toFixed(2)} HP)`
+    ].join("\n");
+    $("indFormulaDetail").textContent = detail;
+    lastIndReport = `🏭 REPORTE HIDRÁULICA INDUSTRIAL (HydroConvert Pro v1.02)\n${detail}`;
+  }
+
+  $("indMaterial").addEventListener("change", () => {
+    const opt = $("indMaterial").options[$("indMaterial").selectedIndex];
+    $("indCHW").value = opt.dataset.chw;
+    $("indEps").value = opt.dataset.eps;
+    calcIndustrial();
+  });
+  $("indFluid").addEventListener("change", () => {
+    const opt = $("indFluid").options[$("indFluid").selectedIndex];
+    $("indRho").value = opt.dataset.rho;
+    $("indNu").value = opt.dataset.nu;
+    calcIndustrial();
+  });
+  ["indMethod", "indFlow", "indFlowUnit", "indDiam", "indDiamUnit", "indLen", "indLenUnit", "indStatic", "indStaticUnit", "indSumK", "indPOut", "indPOutUnit", "indCHW", "indEps", "indEff", "indRho", "indNu"]
+    .forEach((id) => $(id).addEventListener("input", calcIndustrial));
+  $("btnCopyIndReport").addEventListener("click", () => copyText(lastIndReport));
+  $("btnIndToTank").addEventListener("click", () => {
+    $("tankFlow").value = lastIndGpm.toFixed(1);
+    $("tankFlowUnit").value = "gpm";
+    calcTank();
+    switchTab("tanks");
+    showToast(`Caudal (${lastIndGpm.toFixed(1)} GPM) enviado a Tanques`);
+  });
+
+  // ===================== 4. TANQUES, AUTONOMÍA Y ESPUMA =====================
+  let lastTankReport = "";
+
+  function dimToM(val, unit) {
+    if (unit === "m") return val;
+    if (unit === "cm") return val / 100;
+    if (unit === "ft") return val * 0.3048;
+    if (unit === "in") return val * 0.0254;
+    return val;
+  }
+
+  function formatDuration(totalSec) {
+    if (!Number.isFinite(totalSec) || totalSec <= 0) return "00:00:00";
+    const s = Math.floor(totalSec);
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const rem = s % 60;
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+  }
+
+  function drawTankSvg(shape, fillPct) {
+    const svg = $("tankSvg");
+    const pct = Math.max(0, Math.min(100, fillPct)) / 100;
+    let inner = "";
+    if (shape === "rect") {
+      const x = 35, y = 20, w = 190, h = 125;
+      const fh = h * pct;
+      const fy = y + (h - fh);
+      inner = `
+        <defs><clipPath id="cpRect"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/></clipPath></defs>
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+        <rect x="${x}" y="${fy}" width="${w}" height="${fh}" fill="rgba(14,165,233,0.68)" clip-path="url(#cpRect)"/>
+        <line x1="${x}" y1="${fy}" x2="${x + w}" y2="${fy}" stroke="#bae6fd" stroke-width="2"/>
+        <text x="130" y="90" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="800" font-family="monospace">${(pct * 100).toFixed(1)}%</text>`;
+    } else if (shape === "cyl_v") {
+      const x = 72, y = 22, w = 116, h = 122;
+      const fh = h * pct;
+      const fy = y + (h - fh);
+      inner = `
+        <defs><clipPath id="cpCylV"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12"/></clipPath></defs>
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+        <rect x="${x}" y="${fy}" width="${w}" height="${fh}" fill="rgba(14,165,233,0.68)" clip-path="url(#cpCylV)"/>
+        <ellipse cx="130" cy="${y + 4}" rx="58" ry="9" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity="0.6"/>
+        <text x="130" y="90" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="800" font-family="monospace">${(pct * 100).toFixed(1)}%</text>`;
+    } else {
+      // Cilíndrico horizontal (vista frontal circular + cuerpo)
+      const cx = 130, cy = 82, r = 58;
+      const fh = (2 * r) * pct;
+      const fy = (cy + r) - fh;
+      inner = `
+        <defs><clipPath id="cpCylH"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath></defs>
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+        <rect x="${cx - r}" y="${fy}" width="${2 * r}" height="${fh}" fill="rgba(14,165,233,0.68)" clip-path="url(#cpCylH)"/>
+        <text x="${cx}" y="${cy + 7}" text-anchor="middle" fill="#ffffff" font-size="21" font-weight="800" font-family="monospace">${(pct * 100).toFixed(1)}%</text>`;
+    }
+    svg.innerHTML = inner;
+  }
+
+  function calcTank() {
+    const shape = $("tankShape").value;
+    $("tankDimsRect").style.display = shape === "rect" ? "grid" : "none";
+    $("tankDimsCyl").style.display = shape === "rect" ? "none" : "grid";
+    $("tankCylLenLabel").textContent = shape === "cyl_v" ? "Altura (H)" : "Longitud horizontal (L)";
+
+    const unit = $("tankDimUnit").value;
+    const fillPct = parseFloat($("tankFillSlider").value) || 0;
+    $("tankFillPctLbl").textContent = `${fillPct}%`;
+
+    const deadPct = Math.max(0, Math.min(50, parseFloat($("tankDead").value) || 0));
+    const rho = parseFloat($("tankRho").value) || 1000;
+    const qRaw = parseFloat($("tankFlow").value) || 0;
+    const qUnit = $("tankFlowUnit").value;
+
+    let volTotalM3 = 0, volCurrM3 = 0, geomDesc = "";
+
+    if (shape === "rect") {
+      const L = dimToM(parseFloat($("tankL").value) || 0, unit);
+      const W = dimToM(parseFloat($("tankW").value) || 0, unit);
+      const H = dimToM(parseFloat($("tankH").value) || 0, unit);
+      volTotalM3 = L * W * H;
+      volCurrM3 = volTotalM3 * (fillPct / 100);
+      geomDesc = `Rectangular: ${L.toFixed(2)}m × ${W.toFixed(2)}m × ${H.toFixed(2)}m (nivel h = ${(H * fillPct / 100).toFixed(2)} m)`;
+    } else if (shape === "cyl_v") {
+      const D = dimToM(parseFloat($("tankD").value) || 0, unit);
+      const H = dimToM(parseFloat($("tankCylLen").value) || 0, unit);
+      const R = D / 2;
+      volTotalM3 = Math.PI * R * R * H;
+      volCurrM3 = volTotalM3 * (fillPct / 100);
+      geomDesc = `Cilindro vertical: D = ${D.toFixed(2)}m, H = ${H.toFixed(2)}m (nivel h = ${(H * fillPct / 100).toFixed(2)} m)`;
+    } else {
+      const D = dimToM(parseFloat($("tankD").value) || 0, unit);
+      const L = dimToM(parseFloat($("tankCylLen").value) || 0, unit);
+      const R = D / 2;
+      const h = D * (fillPct / 100);
+      volTotalM3 = Math.PI * R * R * L;
+      // Área exacta de segmento circular
+      let segArea = 0;
+      if (h <= 0) segArea = 0;
+      else if (h >= D) segArea = Math.PI * R * R;
+      else {
+        const cosArg = Math.max(-1, Math.min(1, (R - h) / R));
+        segArea = R * R * Math.acos(cosArg) - (R - h) * Math.sqrt(Math.max(0, 2 * R * h - h * h));
+      }
+      volCurrM3 = segArea * L;
+      geomDesc = `Cilindro horizontal (segmento circular exacto): D = ${D.toFixed(2)}m, L = ${L.toFixed(2)}m, h = ${h.toFixed(2)}m`;
+    }
+
+    const totalL = volTotalM3 * 1000;
+    const currL = volCurrM3 * 1000;
+    const usefulL = Math.max(0, currL - totalL * (deadPct / 100));
+    const galFactor = 3.785411784;
+    const weightKg = volCurrM3 * rho;
+
+    // Caudal en L/s
+    let qLps = 0;
+    if (qUnit === "gpm") qLps = (qRaw * galFactor) / 60;
+    else if (qUnit === "lpm") qLps = qRaw / 60;
+    else if (qUnit === "m3h") qLps = (qRaw * 1000) / 3600;
+
+    const autonomySec = qLps > 0 ? usefulL / qLps : 0;
+
+    drawTankSvg(shape, fillPct);
+    $("tankSvgCaption").textContent = `Nivel: ${fillPct}% | Útil: ${fmtNum(usefulL, "0")} L`;
+
+    $("resTankTotalL").textContent = `${fmtNum(totalL, "0")} L`;
+    $("resTankTotalGal").textContent = `${fmtNum(totalL / galFactor, "1")} gal US (${volTotalM3.toFixed(2)} m³)`;
+    $("resTankCurrL").textContent = `${fmtNum(currL, "0")} L`;
+    $("resTankCurrGal").textContent = `${fmtNum(currL / galFactor, "1")} gal US`;
+    $("resTankUsefulL").textContent = `${fmtNum(usefulL, "0")} L`;
+    $("resTankWeight").textContent = `Peso actual: ${fmtNum(weightKg, "0")} kg (${fmtNum(weightKg / 0.45359237, "0")} lb)`;
+    $("resTankTime").textContent = formatDuration(autonomySec);
+    $("resTankTimeMin").textContent = `${(autonomySec / 60).toFixed(1)} min a ${(qLps * 60).toFixed(0)} L/min`;
+
+    // Espuma / Concentrados
+    const pctSel = $("foamPct").value;
+    $("foamCustomField").style.display = pctSel === "custom" ? "block" : "none";
+    const pct = pctSel === "custom" ? (parseFloat($("foamCustomPct").value) || 0) : parseFloat(pctSel);
+    const foamMin = parseFloat($("foamMinutes").value) || 0;
+    const solL = foamMin > 0 ? (qLps * 60 * foamMin) : usefulL;
+    const concL = solL * (pct / 100);
+    const concGal = concL / galFactor;
+
+    $("resFoamL").textContent = `${concL.toFixed(1)} L`;
+    $("resFoamGal").textContent = `${concGal.toFixed(1)} gal US (al ${pct}%)`;
+    $("resFoamPails20").textContent = `${Math.ceil(concL / 20)} bidones (20 L)`;
+    $("resFoamPails5").textContent = `${Math.ceil(concGal / 5)} pimpinas (5 gal US)`;
+    $("resFoamSolL").textContent = `${fmtNum(solL, "0")} L`;
+    $("resFoamSolGal").textContent = `${fmtNum(solL / galFactor, "1")} gal US (${foamMin > 0 ? foamMin + " min" : "tanque útil"})`;
+
+    const detail = [
+      geomDesc,
+      `Capacidad total = ${totalL.toFixed(1)} L (${(totalL / galFactor).toFixed(1)} gal US)`,
+      `Volumen actual  = ${currL.toFixed(1)} L | Reserva muerta (${deadPct}%) = ${(totalL * deadPct / 100).toFixed(1)} L`,
+      `Volumen útil    = ${usefulL.toFixed(1)} L | Peso líquido actual = ${weightKg.toFixed(0)} kg`,
+      `Autonomía       = ${formatDuration(autonomySec)} (${(autonomySec / 60).toFixed(1)} min) a ${(qLps * 60).toFixed(1)} L/min`,
+      `Espuma (${pct}%) = ${concL.toFixed(1)} L (${concGal.toFixed(1)} gal US) → ${Math.ceil(concL / 20)} bidones de 20 L`
+    ].join("\n");
+    $("tankFormulaDetail").textContent = detail;
+    lastTankReport = `🛢️ REPORTE TANQUE Y AUTONOMÍA (HydroConvert Pro v1.02)\n${detail}`;
+  }
+
+  ["tankShape", "tankDimUnit", "tankL", "tankW", "tankH", "tankD", "tankCylLen", "tankFillSlider", "tankDead", "tankRho", "tankFlow", "tankFlowUnit", "foamPct", "foamCustomPct", "foamMinutes"]
+    .forEach((id) => $(id).addEventListener("input", calcTank));
+  $("btnCopyTankReport").addEventListener("click", () => copyText(lastTankReport));
+
+  // ===================== 5. PRESETS Y RESPALDO JSON =====================
+  function captureModule(module) {
+    const idsMap = {
+      fire: ["fireFlow", "fireFlowUnit", "fireNP", "fireNPUnit", "fireHose", "fireC", "fireLines", "fireLen", "fireLenUnit", "fireElev", "fireElevUnit", "fireElevMode", "fireAcc"],
+      industrial: ["indMethod", "indMaterial", "indFluid", "indFlow", "indFlowUnit", "indDiam", "indDiamUnit", "indLen", "indLenUnit", "indStatic", "indStaticUnit", "indSumK", "indPOut", "indPOutUnit", "indCHW", "indEps", "indEff", "indRho", "indNu"],
+      tanks: ["tankShape", "tankDimUnit", "tankL", "tankW", "tankH", "tankD", "tankCylLen", "tankFillSlider", "tankDead", "tankRho", "tankFlow", "tankFlowUnit", "foamPct", "foamCustomPct", "foamMinutes"]
+    };
+    const data = {};
+    idsMap[module].forEach((id) => { data[id] = $(id).value; });
+    return data;
+  }
+
+  function savePresetFor(module, defaultLabel) {
+    const name = prompt("Nombre para este preset:", defaultLabel);
+    if (!name || !name.trim()) return;
+    store.presets.push({
+      id: Date.now().toString(36),
+      name: name.trim(),
+      module,
+      createdAt: new Date().toISOString().slice(0, 10),
+      data: captureModule(module)
+    });
+    saveStore();
+    showToast("Preset guardado correctamente");
+  }
+
+  $("btnSaveFirePreset").addEventListener("click", () => savePresetFor("fire", "Línea Incendios"));
+  $("btnSaveIndPreset").addEventListener("click", () => savePresetFor("industrial", "Tubería Industrial"));
+  $("btnSaveTankPreset").addEventListener("click", () => savePresetFor("tanks", "Tanque / Cisterna"));
+
+  function renderPresets() {
+    const box = $("savedPresetsList");
+    if (!store.presets.length) {
+      box.innerHTML = `<div class="muted">No tienes presets guardados aún. Usa el botón "💾 Guardar Preset" dentro de Incendios, Industrial o Tanques.</div>`;
+      return;
+    }
+    const labels = { fire: "🚒 Incendios", industrial: "🏭 Industrial", tanks: "🛢️ Tanques" };
+    box.innerHTML = "";
+    store.presets.forEach((p, idx) => {
+      const div = document.createElement("div");
+      div.className = "saved-item";
+      div.innerHTML = `
+        <div>
+          <strong>${p.name}</strong> <span class="badge">${labels[p.module] || p.module}</span>
+          <div class="muted">Guardado: ${p.createdAt || ""}</div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn primary sm" data-pload="${idx}">Cargar</button>
+          <button class="btn danger sm" data-pdel="${idx}">✕</button>
+        </div>`;
+      box.appendChild(div);
+    });
+    box.querySelectorAll("[data-pload]").forEach((b) => b.addEventListener("click", () => {
+      const p = store.presets[Number(b.dataset.pload)];
+      Object.keys(p.data).forEach((id) => { if ($(id)) $(id).value = p.data[id]; });
+      if (p.module === "fire") calcFire();
+      if (p.module === "industrial") calcIndustrial();
+      if (p.module === "tanks") calcTank();
+      switchTab(p.module);
+      showToast(`Preset "${p.name}" cargado`);
+    }));
+    box.querySelectorAll("[data-pdel]").forEach((b) => b.addEventListener("click", () => {
+      store.presets.splice(Number(b.dataset.pdel), 1);
+      saveStore();
+      renderPresets();
+    }));
+  }
+
+  $("btnCopySupportEmail").addEventListener("click", () => copyText("garango499@hotmail.com"));
+
+  $("btnExportJson").addEventListener("click", () => {
+    const payload = {
+      app: "HydroConvert Pro",
+      version: "1.02",
+      createdDate: "2026-12-17",
+      author: "GUSTAVO PANESSO",
+      supportEmail: "garango499@hotmail.com",
+      ...store
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "hydroconvert-pro-respaldo.json";
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Respaldo JSON descargado");
+  });
+
+  $("importJsonInput").addEventListener("change", (ev) => {
+    const file = ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const imported = JSON.parse(reader.result);
+        if (Array.isArray(imported.customUnits)) store.customUnits = imported.customUnits;
+        if (Array.isArray(imported.presets)) store.presets = imported.presets;
+        saveStore();
+        renderCustomUnits();
+        renderPresets();
+        showToast("Respaldo JSON importado correctamente");
+      } catch (e) {
+        showToast("Archivo JSON no válido");
+      }
+    };
+    reader.readAsText(file);
+    ev.target.value = "";
+  });
+
+  $("btnResetAll").addEventListener("click", () => {
+    if (!confirm("¿Borrar todos los presets y unidades personalizadas guardadas?")) return;
+    store = { theme: store.theme, customUnits: [], presets: [] };
+    saveStore();
+    renderCustomUnits();
+    renderPresets();
+    showToast("Datos locales borrados");
+  });
+
+  // ===================== INICIALIZACIÓN =====================
+  renderCategoryChips();
+  renderUnitLists();
+  calcConverter();
+  renderCustomUnits();
+  calcFire();
+  calcNozzle();
+  calcIndustrial();
+  calcTank();
+  renderPresets();
+
+  // ===================== SOPORTE PWA OFFLINE (HTTPS / LOCALHOST) =====================
+  let deferredInstallPrompt = null;
+  const btnInstall = $("btnInstallPwa");
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (btnInstall) btnInstall.style.display = "inline-flex";
+  });
+
+  if (btnInstall) {
+    btnInstall.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try {
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          showToast("HydroConvert Pro instalada");
+        }
+      } catch (err) {}
+      deferredInstallPrompt = null;
+      btnInstall.style.display = "none";
+    });
+  }
+
+  window.addEventListener("appinstalled", () => {
+    if (btnInstall) btnInstall.style.display = "none";
+    showToast("Aplicación lista en tu pantalla de inicio");
+  });
+
+  if (
+    "serviceWorker" in navigator &&
+    (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")
+  ) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+})();
+</script>
+</body>
+</html>

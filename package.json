@@ -1,0 +1,18 @@
+{
+  "name": "hydroconvert-pro",
+  "version": "1.0.2",
+  "description": "HydroConvert Pro v1.02 - Conversor SI e Hidraulica (Incendios + Industrial). Creado por GUSTAVO PANESSO.",
+  "author": "GUSTAVO PANESSO <garango499@hotmail.com>",
+  "private": true,
+  "scripts": {
+    "android:prepare": "npx cap add android || true && npx capacitor-assets generate --android && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.4.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^7.4.0",
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.4.0"
+  }
+}
